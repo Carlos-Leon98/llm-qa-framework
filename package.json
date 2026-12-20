@@ -1,0 +1,29 @@
+{
+  "name": "llm-qa-framework",
+  "version": "1.0.0",
+  "description": "QA testing framework for LLM/AI systems — consistency, accuracy, hallucination detection, schema validation, edge-case handling, and prompt regression testing. Provider-agnostic: works with Ollama (free/local), OpenAI, or Gemini via a config switch.",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "llm",
+    "qa",
+    "testing",
+    "ai",
+    "typescript",
+    "vitest",
+    "ollama"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}
