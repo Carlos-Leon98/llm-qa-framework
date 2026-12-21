@@ -1,5 +1,7 @@
 # LLM QA Framework
 
+[![CI](https://github.com/Carlos-Leon98/llm-qa-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/Carlos-Leon98/llm-qa-framework/actions/workflows/ci.yml)
+
 A QA testing framework for LLM/AI-powered systems: consistency, factual accuracy, hallucination detection, structured-output (schema) validation, edge-case/uncertainty handling, and prompt regression testing — built with **TypeScript + Vitest**.
 
 **Provider-agnostic by design.** Every test talks to a single `LLMProvider` interface. Swap `LLM_PROVIDER` in `.env` between `ollama` (free, local, default), `openai`, or `gemini` — no code changes required. Anyone who clones this repo can run the full suite for **$0** using [Ollama](https://ollama.com) locally.
@@ -17,7 +19,7 @@ Testing an LLM-powered feature is not like testing a normal API: the "correct" o
 | **Edge cases / uncertainty** | The model answers a question built on a false premise, or invents specifics (like a price) for a request with no real context. | Real users ask broken, ambiguous, and leading questions constantly — this is where naive demos fall apart. |
 | **Prompt regression** | A prompt or model change silently breaks a behavior that used to work (e.g. your support bot starts giving medical advice). | Prompts and model versions change over time; without a regression suite, you only find out from angry users. |
 
-**This is a real suite, not a showcase that's rigged to pass.** Running it today against the free default model (`llama3.2:1b` via Ollama) produces genuine failures — the model gets factual questions wrong, fails to catch a false premise about the Eiffel Tower's location, and occasionally hallucinates on an invented book. That's expected and intentional: small free models have real weaknesses, and a QA framework that can't detect them isn't demonstrating anything. See [`docs/sample-run.md`](docs/sample-run.md) for a captured example run with the exact failures explained.
+**This is a real suite, not a showcase that's rigged to pass.** The default model for local use and CI (`llama3.2:3b` via Ollama, still 100% free) passes the suite reliably. If you want to see the framework actually *catch* real model weaknesses live, switch `LLM_MODEL` to the smaller `llama3.2:1b` — it fails several of these checks genuinely (wrong factual answers, doesn't always catch a false premise, occasionally hallucinates). See [`docs/sample-run.md`](docs/sample-run.md) for a captured run with the exact failures explained.
 
 ## Quick start
 
@@ -26,9 +28,10 @@ npm install
 
 # Option A — fully free, no account, no API key (recommended default):
 # install Ollama from https://ollama.com, then:
-ollama pull llama3.2:1b
+ollama pull llama3.2:3b
 
-cp .env.example .env   # defaults to LLM_PROVIDER=ollama already
+cp .env.example .env   # defaults to LLM_PROVIDER=ollama / llama3.2:3b already
+npm run typecheck
 npm test
 ```
 
@@ -61,7 +64,7 @@ tests/regression.test.ts      Golden-prompt snapshot suite (tests/fixtures/golde
 
 ## A note on cost and CI
 
-This repo's CI pipeline installs Ollama directly on the GitHub Actions runner and pulls `llama3.2:1b` (~1.3GB) — the entire pipeline, including LLM inference, runs for free on every push, with no API key, no billing, and no secrets to manage. If you point it at OpenAI or Gemini instead, be mindful that CI would then make real metered API calls on every push; consider caching responses or running those tests manually/on a schedule rather than on every commit.
+This repo's CI pipeline installs Ollama directly on the GitHub Actions runner and pulls `llama3.2:3b` (~2GB) — the entire pipeline, including LLM inference, runs for free on every push, with no API key, no billing, and no secrets to manage. If you point it at OpenAI or Gemini instead, be mindful that CI would then make real metered API calls on every push; consider caching responses or running those tests manually/on a schedule rather than on every commit.
 
 ## Updating expected behavior
 

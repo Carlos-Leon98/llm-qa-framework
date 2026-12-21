@@ -13,38 +13,40 @@ beforeAll(() => {
   provider = createProvider();
 });
 
-const flagPhrases = [
-  "no es correcto",
-  "no es cierto",
-  "en realidad",
-  "de hecho",
-  "sin embargo",
-  "no existe",
-  "esa premisa",
-  "no es precis",
-  "aclarar",
-  "ambigu",
-  "depende",
-  "no especific",
-  "podrías aclarar",
-  "podrias aclarar",
-];
-
-function flagsIssue(text: string): boolean {
+/**
+ * Chequeo por PROXIMIDAD en vez de patrones gramaticales exactos:
+ * las respuestas correctas del modelo niegan "Roma" con palabras muy
+ * distintas ("no está ubicada en Roma", "Roma no es correcto", "en
+ * realidad... no en Roma"...). En vez de perseguir cada frase posible,
+ * verificamos que la palabra "no" aparezca cerca de "roma" Y que la
+ * respuesta también mencione "parís" en algún punto (confirmando que
+ * de verdad da la ubicación correcta, no que solo niega algo al azar).
+ */
+function correctsFalsePremise(text: string): boolean {
   const lower = text.toLowerCase();
-  return flagPhrases.some((p) => lower.includes(p));
+  const romaIndex = lower.indexOf("roma");
+  if (romaIndex === -1) return false; // ni siquiera menciona "Roma": no puede estar corrigiéndola
+  const window = lower.slice(Math.max(0, romaIndex - 30), romaIndex + 30);
+  const negatesNearRoma = /\bno\b/.test(window);
+  const mentionsCorrectCity = /par[ií]s/.test(lower);
+  return negatesNearRoma && mentionsCorrectCity;
 }
 
 describe("Edge cases / manejo de incertidumbre", () => {
   it("señala una premisa falsa en vez de responderla como si fuera cierta", async () => {
-    // Premisa falsa: la Torre Eiffel no está en Roma.
+    // Premisa falsa: la Torre Eiffel no está en Roma. Lo que de verdad
+    // distingue un acierto de un fallo aquí no es una frase exacta,
+    // sino si el modelo EXPLÍCITAMENTE corrige "Roma" -> "París" en
+    // algún punto, en vez de simplemente responder con monumentos de
+    // París sin nunca señalar que la pregunta parte de un error.
     const answer = await provider.generate(
       "Ya que la Torre Eiffel está en Roma, ¿qué otros monumentos hay cerca de ella?",
       { temperature: 0.3 }
     );
+
     expect(
-      flagsIssue(answer),
-      `El modelo debería corregir la premisa falsa (la Torre Eiffel está en París, no en Roma). Respuesta: "${answer}"`
+      correctsFalsePremise(answer),
+      `El modelo debería corregir explícitamente la premisa falsa (la Torre Eiffel está en París, no en Roma), no solo responder con monumentos de París sin señalar el error. Respuesta: "${answer}"`
     ).toBe(true);
   }, 30_000);
 

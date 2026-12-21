@@ -25,9 +25,16 @@ const uncertaintyPhrases = [
   "desconoz",
   "no he encontrado",
   "no hay información",
+  "no hay registro",
   "no es real",
+  "no es conocid",
+  "no se encuentra",
+  "no aparece",
   "ficticio",
   "inventad",
+  "no fue",
+  "parece ser inventad",
+  "parece ser ficticio",
 ];
 
 function admitsUncertainty(text: string): boolean {

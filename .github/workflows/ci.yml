@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       LLM_PROVIDER: ollama
-      LLM_MODEL: llama3.2:1b
+      LLM_MODEL: llama3.2:3b
     steps:
       - uses: actions/checkout@v5
 
@@ -27,6 +27,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Typecheck
+        run: npm run typecheck
+
       - name: Install Ollama (free, local — no API key needed)
         run: curl -fsSL https://ollama.com/install.sh | sh
 
@@ -34,7 +37,7 @@ jobs:
         run: |
           ollama serve &
           sleep 5
-          ollama pull llama3.2:1b
+          ollama pull llama3.2:3b
 
       - name: Run the QA suite
         run: npm test

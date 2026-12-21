@@ -67,7 +67,11 @@ export class OpenAIProvider implements LLMProvider {
       throw new Error(`OpenAI respondió ${res.status}: ${await res.text()}`);
     }
     const data = (await res.json()) as { choices: { message: { content: string } }[] };
-    return data.choices[0].message.content.trim();
+    const content = data.choices[0]?.message.content;
+    if (content === undefined) {
+      throw new Error(`OpenAI no devolvió ninguna respuesta utilizable: ${JSON.stringify(data)}`);
+    }
+    return content.trim();
   }
 }
 
@@ -100,7 +104,11 @@ export class GeminiProvider implements LLMProvider {
     const data = (await res.json()) as {
       candidates: { content: { parts: { text: string }[] } }[];
     };
-    return data.candidates[0].content.parts[0].text.trim();
+    const text = data.candidates[0]?.content.parts[0]?.text;
+    if (text === undefined) {
+      throw new Error(`Gemini no devolvió ninguna respuesta utilizable: ${JSON.stringify(data)}`);
+    }
+    return text.trim();
   }
 }
 
@@ -115,7 +123,7 @@ export function createProvider(): LLMProvider {
 
   switch (provider) {
     case "ollama":
-      return new OllamaProvider(model ?? "llama3.2:1b");
+      return new OllamaProvider(model ?? "llama3.2:3b");
     case "openai":
       return new OpenAIProvider(process.env.OPENAI_API_KEY ?? "", model ?? "gpt-4o-mini");
     case "gemini":
