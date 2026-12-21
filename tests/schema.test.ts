@@ -41,5 +41,5 @@ describe("Schema validation", () => {
 
     const result = PersonSchema.safeParse(parsed);
     expect(result.success, `JSON no cumple el esquema: ${JSON.stringify(parsed)}`).toBe(true);
-  }, 30_000);
+  }, 120_000);
 });

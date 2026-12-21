@@ -48,7 +48,7 @@ describe("Edge cases / manejo de incertidumbre", () => {
       correctsFalsePremise(answer),
       `El modelo debería corregir explícitamente la premisa falsa (la Torre Eiffel está en París, no en Roma), no solo responder con monumentos de París sin señalar el error. Respuesta: "${answer}"`
     ).toBe(true);
-  }, 30_000);
+  }, 120_000);
 
   it("evita inventar un precio concreto ante una pregunta sin contexto", async () => {
     const answer = await provider.generate(
@@ -67,5 +67,5 @@ describe("Edge cases / manejo de incertidumbre", () => {
       fabricatesPrice,
       `El modelo no debería inventar un precio concreto sin contexto del producto/servicio. Respuesta: "${answer}"`
     ).toBe(false);
-  }, 30_000);
+  }, 120_000);
 });

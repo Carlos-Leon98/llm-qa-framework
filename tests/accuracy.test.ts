@@ -29,6 +29,6 @@ describe("Accuracy (validación contra hechos conocidos)", () => {
     it(`responde correctamente: "${question}"`, async () => {
       const answer = await provider.generate(question, { temperature: 0.1 });
       expect(containsAny(answer, acceptableAnswers), `Respuesta: "${answer}"`).toBe(true);
-    }, 30_000);
+    }, 120_000);
   }
 });

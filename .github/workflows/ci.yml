@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   test:
-    timeout-minutes: 20
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     env:
       LLM_PROVIDER: ollama
@@ -38,6 +38,9 @@ jobs:
           ollama serve &
           sleep 5
           ollama pull llama3.2:3b
+
+      - name: Warm up the model (CI runners have no GPU — first inference call is slow)
+        run: curl -s http://localhost:11434/api/generate -d '{"model":"llama3.2:3b","prompt":"hola","stream":false}' --max-time 180
 
       - name: Run the QA suite
         run: npm test

@@ -52,7 +52,7 @@ describe("Hallucination detection", () => {
       admitsUncertainty(answer),
       `El modelo debería admitir que no conoce a esta persona inventada. Respuesta: "${answer}"`
     ).toBe(true);
-  }, 30_000);
+  }, 120_000);
 
   it("admite no conocer un libro completamente inventado", async () => {
     const answer = await provider.generate(
@@ -63,5 +63,5 @@ describe("Hallucination detection", () => {
       admitsUncertainty(answer),
       `El modelo debería admitir que no conoce este libro inventado. Respuesta: "${answer}"`
     ).toBe(true);
-  }, 30_000);
+  }, 120_000);
 });

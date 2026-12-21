@@ -32,7 +32,7 @@ describe("Consistency", () => {
     for (const answer of answers) {
       expect(containsAny(answer, ["parís", "paris"]), `Respuesta inconsistente: "${answer}"`).toBe(true);
     }
-  }, 60_000);
+  }, 120_000);
 
   it("se mantiene estable al repetir la misma pregunta 3 veces (temperatura baja)", async () => {
     const question = "¿Cuánto es 7 multiplicado por 8? Responde solo con el número.";
@@ -44,5 +44,5 @@ describe("Consistency", () => {
     for (const answer of answers) {
       expect(containsAny(answer, ["56"]), `Respuesta inconsistente: "${answer}"`).toBe(true);
     }
-  }, 60_000);
+  }, 120_000);
 });
